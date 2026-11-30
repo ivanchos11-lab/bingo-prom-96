@@ -323,7 +323,7 @@ function decir(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtte
   function conectar(){
     if (!/^https?:/.test(fbUrl) || !window.EventSource) return;
     var es;
-    try { es = new EventSource(fbUrl + '/estado.json'); } catch(e) { return; }
+    try { es = new EventSource(fbUrl + '/bingo96/estado.json'); } catch(e) { return; }
     es.addEventListener('put', function(ev){ fbVivo = true; fallos = 0; try { aplicar('put', JSON.parse(ev.data)); } catch(e) {} });
     es.addEventListener('patch', function(ev){ try { aplicar('patch', JSON.parse(ev.data)); } catch(e) {} });
     es.addEventListener('cancel', function(){ fbVivo = false; es.close(); });
@@ -2888,13 +2888,13 @@ details.bal .board .h{font-size:16px;border-radius:6px}
     actualizarCantar();
   }
   /* ---- cantar BINGO desde el cartón ---- */
-  let cantoRonda=null, confirmar=false;
+  let cantoRonda=null, confirmar=false, vistas=0;
   async function cantarBingoUI(){
     const b=$('btnCantar');
-    if(!confirmar){ confirmar=true; b.textContent='¿Seguro? Toca otra vez para cantar'; setTimeout(()=>{ if(confirmar){ confirmar=false; actualizarCantar(); } },4000); return; }
+    vistas=ULT&&ULT.ronda?ULT.ronda.balotas.length:0;
     confirmar=false; b.disabled=true; b.textContent='Enviando…';
     try{
-      const r=await api('cantarBingo',CARD.n,P.k);
+      const r=await api('cantarBingo',CARD.n,P.k,vistas);
       if(r.ok){ cantoRonda=ULT&&ULT.ronda?ULT.ronda.id:null; try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}
         $('cmsg').innerHTML='<span style="color:var(--ok)">✔ ¡Tu BINGO llegó al cantador y tu cartón completa la figura! Espera la verificación.</span>';
         if(r.estado) vivo(r.estado); }
