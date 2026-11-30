@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<script src="config.js"></script>
+<script>(function(){var C=window.BINGO_CFG||{},p={};new URLSearchParams(location.search).forEach(function(v,k){p[k]=v});window.DATOS={params:p,url:location.origin+'/',evento:C.EVENTO||'Bingo Prom 96'};})();</script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f4b;--navy2:#132d66;--gold:#f5b700;--cream:#fff8e6;--ink:#14213d;--mute:#5b6478;--line:#dfe3ee;
+--B:#d7263d;--I:#f08a24;--N:#1b998b;--G:#2e86ab;--O:#7b2cbf;--ok:#12a150;--bad:#d7263d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:#f4f6fb;overflow-x:clip}
+h1,h2,h3,.fd{font-family:Fredoka,Nunito,sans-serif;line-height:1.1}
+.btn{font:600 16px Fredoka,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none;justify-content:center}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:#ffffff1f;color:#fff}
+.btn.light{background:#e8ecf6;color:var(--navy)}
+.btn.wa{background:#25d366;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font:16px Nunito,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:#fff;color:var(--ink)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+/* Figura 5x5 */
+.fig{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;aspect-ratio:1}
+.fig i{border-radius:4px;background:#ffffff26;display:block}
+.fig.dark i{background:#e3e7f1}
+.fig i.on{background:var(--gold)}
+.fig.dark i.on{background:var(--navy)}
+.fig i.c{background:repeating-linear-gradient(45deg,#ffffff40 0 3px,transparent 3px 6px)}
+.fig.dark i.c{background:repeating-linear-gradient(45deg,#c9cfdf 0 3px,#eef1f7 3px 6px)}
+.fig i.on.c{background:var(--gold)}.fig.dark i.on.c{background:var(--navy)}
+/* Balota */
+.ball{--c:#3a4d7a;width:clamp(130px,20vw,230px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;
+background:radial-gradient(circle at 32% 28%,#fff 0 7%,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 18px 30px #0006,inset 0 -10px 20px #0004}
+.ball .in{width:62%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;line-height:1;color:#111}
+.ball .l{font:700 clamp(20px,3vw,34px) Fredoka;color:var(--c)}
+.ball .n{font:700 clamp(38px,6vw,70px) Fredoka}
+.ball.pop{animation:pop .55s ease}
+@keyframes pop{0%{transform:scale(.5) rotate(-120deg)}70%{transform:scale(1.08)}100%{transform:none}}
+.mini{--c:#555;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 14px Fredoka;color:#fff;background:var(--c);flex:none}
+/* Tablero 75 */
+.board{display:grid;grid-template-columns:44px repeat(15,minmax(0,1fr));gap:4px}
+.board .h{display:grid;place-items:center;border-radius:8px;color:#fff;font:700 22px Fredoka;background:var(--c)}
+.board .x{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font:600 clamp(11px,1.4vw,18px) Fredoka;background:#ffffff14;color:#ffffff70;transition:background .3s}
+.board.dark .x{background:#fff;color:#a3abbd;border:1px solid var(--line)}
+.board .x.on{background:var(--c);color:#fff;border-color:transparent}
+.board .h.off{opacity:.3}
+.board .x.off:not(.on){opacity:.22;text-decoration:line-through}
+.board .x.last{outline:3px solid var(--gold);outline-offset:1px}
+@media(max-width:640px){.board{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:38px;grid-auto-flow:column;grid-template-rows:38px repeat(15,auto)}}
+/* Cartón HTML */
+.carton{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.carton .h{aspect-ratio:1.3;display:grid;place-items:center;border-radius:10px;color:#fff;font:700 26px Fredoka;background:var(--c)}
+.carton .x{isolation:isolate;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#fff;border:2px solid var(--line);font:700 clamp(18px,5vw,28px) Fredoka;color:var(--ink);position:relative}
+.carton .x.free{background:var(--gold);color:var(--navy);font-size:13px;text-align:center;line-height:1.1;border-color:var(--gold)}
+.carton .x.on::after{content:"";z-index:-1;position:absolute;inset:14%;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,transparent);border:3px solid var(--c)}
+.carton .x.enfig{box-shadow:0 0 0 3px var(--navy) inset}
+.carton .x.falta{border-color:var(--bad);border-style:dashed}
+.dz{background:var(--navy);color:#fff;border-radius:20px;padding:18px;text-align:center}
+.dz-t{font:700 clamp(20px,2.6vw,30px) Fredoka;color:var(--gold);margin-bottom:14px}
+.dz-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dz-c{background:#ffffff14;border:3px solid transparent;border-radius:16px;padding:12px 8px;display:grid;gap:6px;justify-items:center;transition:transform .2s,border-color .2s,background .2s}
+.dz-c.foco{border-color:#fff;background:#ffffff2a}
+.dz-c.win{border-color:var(--gold);background:#f5b70033;transform:scale(1.03)}
+.dz-c.lose{opacity:.55}
+.dz-num{font:700 22px Fredoka}.dz-nom{font-size:14px;color:#cfd8ee;min-height:18px}
+.dz-b{min-height:62px;display:grid;place-items:center;font:700 30px Fredoka;color:#fff}
+.dz-ball{--c:#555;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 20px Fredoka;color:#fff;background:radial-gradient(circle at 32% 28%,#fff 0 6%,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000) 100%)}
+.dz-w{margin-top:16px;font:700 clamp(20px,2.6vw,30px) Fredoka;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;display:none;max-width:90vw}
+.toast.show{display:block}
+@media(prefers-reduced-motion:reduce){.ball.pop{animation:none}}
+</style>
+<script>
+/* ===================== Utilidades compartidas ===================== */
+const DATOS = window.DATOS || {};
+const LETRAS = 'BINGO';
+const COLV = ['--B','--I','--N','--G','--O'];
+const letra = n => LETRAS[Math.floor((n-1)/15)];
+const colorN = n => `var(${COLV[Math.floor((n-1)/15)]})`;
+const pad3 = n => String(n).padStart(3,'0');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+function api(fn, ...args){
+  return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => ko(e && e.message ? e : new Error(String(e))))[fn](...args));
+}
+function toast(msg, ms){ let t=$('toast'); if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
+  t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||3500)}
+
+/* ===================== Catálogo de figuras =====================
+   Cada figura = lista de máscaras de 25 caracteres (fila por fila, 1 = debe estar marcada).
+   Si tiene varias máscaras, basta con completar UNA (ej. "cualquier línea"). */
+const M = (...filas) => filas.join('');
+function filaM(r){let s='';for(let i=0;i<25;i++)s+=Math.floor(i/5)===r?'1':'0';return s}
+function colM(c){let s='';for(let i=0;i<25;i++)s+=i%5===c?'1':'0';return s}
+const DIAG1 = M('10000','01000','00100','00010','00001');
+const DIAG2 = M('00001','00010','00100','01000','10000');
+const HORIZ = [0,1,2,3,4].map(filaM), VERT=[0,1,2,3,4].map(colM);
+const FIGURAS = [
+  {id:'linea',   nombre:'Cualquier línea',       m:[...HORIZ,...VERT,DIAG1,DIAG2]},
+  {id:'horiz',   nombre:'Línea horizontal',      m:HORIZ},
+  {id:'vert',    nombre:'Línea vertical',        m:VERT},
+  {id:'diag',    nombre:'Diagonal',              m:[DIAG1,DIAG2]},
+  {id:'esq',     nombre:'Cuatro esquinas',       m:[M('10001','00000','00000','00000','10001')]},
+  {id:'lat',     nombre:'Laterales',             m:[M('10001','10001','10001','10001','10001')]},
+  {id:'supinf',  nombre:'Arriba y abajo',        m:[M('11111','00000','00000','00000','11111')]},
+  {id:'marco',   nombre:'Marco',                 m:[M('11111','10001','10001','10001','11111')]},
+  {id:'x',       nombre:'Equis (X)',             m:[M('10001','01010','00100','01010','10001')]},
+  {id:'cruz',    nombre:'Cruz (+)',              m:[M('00100','00100','11111','00100','00100')]},
+  {id:'centro',  nombre:'Cuadro central',        m:[M('00000','01110','01110','01110','00000')]},
+  {id:'esqg',    nombre:'Esquinas grandes',      m:[M('11011','11011','00000','11011','11011')]},
+  {id:'sello',   nombre:'Estampilla (2x2)',      m:[M('11000','11000','00000','00000','00000'),M('00011','00011','00000','00000','00000'),M('00000','00000','00000','11000','11000'),M('00000','00000','00000','00011','00011')]},
+  {id:'rombo',   nombre:'Rombo',                 m:[M('00100','01110','11111','01110','00100')]},
+  {id:'corazon', nombre:'Corazón',               m:[M('01010','11111','11111','01110','00100')]},
+  {id:'flecha',  nombre:'Flecha',                m:[M('00100','01110','10101','00100','00100')]},
+  {id:'escal',   nombre:'Escalera',              m:[M('10000','11000','11100','11110','11111')]},
+  {id:'piram',   nombre:'Pirámide',              m:[M('00000','00000','00100','01110','11111')]},
+  {id:'letT',    nombre:'Letra T',               m:[M('11111','00100','00100','00100','00100')]},
+  {id:'letL',    nombre:'Letra L',               m:[M('10000','10000','10000','10000','11111')]},
+  {id:'letU',    nombre:'Letra U',               m:[M('10001','10001','10001','10001','11111')]},
+  {id:'letH',    nombre:'Letra H',               m:[M('10001','10001','11111','10001','10001')]},
+  {id:'letZ',    nombre:'Letra Z',               m:[M('11111','00010','00100','01000','11111')]},
+  {id:'letN',    nombre:'Letra N',               m:[M('10001','11001','10101','10011','10001')]},
+  {id:'letE',    nombre:'Letra E',               m:[M('11111','10000','11110','10000','11111')]},
+  {id:'letC',    nombre:'Letra C',               m:[M('11111','10000','10000','10000','11111')]},
+  {id:'letA',    nombre:'Letra A',               m:[M('01110','10001','11111','10001','10001')]},
+  {id:'n9',      nombre:'Número 9',              m:[M('11111','10001','11111','00001','11111')]},
+  {id:'n6',      nombre:'Número 6',              m:[M('11111','10000','11111','10001','11111')]},
+  {id:'lleno',   nombre:'Cartón lleno',          m:['1111111111111111111111111']}
+];
+
+/* Dibuja una máscara 5x5. La casilla central se raya porque siempre es libre. */
+function figHTML(mask, dark){
+  let h='';for(let i=0;i<25;i++)h+=`<i class="${mask[i]==='1'?'on':''}${i===12?' c':''}"></i>`;
+  return `<div class="fig${dark?' dark':''}">${h}</div>`;
+}
+/* Anima una figura con varias máscaras dentro de un contenedor. */
+function animarFigura(el, mascaras, dark){
+  clearInterval(el._t); let i=0;
+  const pinta=()=>{el.innerHTML=figHTML(mascaras[i%mascaras.length]||'0'.repeat(25),dark);i++};
+  pinta(); if(mascaras.length>1) el._t=setInterval(pinta,1100);
+}
+/* card[col][fila]; devuelve {gana, idx, faltan} — faltan = mínimo de números que le faltan */
+function evaluar(card, set, mascaras){
+  let mejor={gana:false,idx:-1,faltan:99};
+  mascaras.forEach((m,idx)=>{let f=0;
+    for(let i=0;i<25;i++) if(m[i]==='1'){const v=card[i%5][Math.floor(i/5)]; if(v!==0&&!set.has(v))f++}
+    if(f<mejor.faltan) mejor={gana:f===0,idx,faltan:f};
+  });
+  return mejor;
+}
+/* Con qué balota (posición en el orden cantado, desde 1) completó el cartón la figura. 0 = no la ha completado. */
+function completoEn(card, balotas, mascaras){
+  const pos={}; balotas.forEach((b,i)=>pos[b]=i+1);
+  let mejor=0;
+  mascaras.forEach(m=>{ let mx=0, ok=true;
+    for(let i=0;i<25;i++) if(m[i]==='1'){ const v=card[i%5][Math.floor(i/5)]; if(v===0) continue; if(!pos[v]){ ok=false; break; } if(pos[v]>mx) mx=pos[v]; }
+    if(ok && (mejor===0 || mx<mejor)) mejor=mx; });
+  return mejor;
+}
+function tableroHTML(dark){
+  return [0,1,2,3,4].map(k=>`<div class="h" style="--c:var(${COLV[k]})">${LETRAS[k]}</div>`+
+    Array.from({length:15},(_,i)=>{const n=k*15+i+1;return `<div class="x" id="b${n}" style="--c:var(${COLV[k]})">${n}</div>`}).join('')).join('');
+}
+/* Letras en juego: las de la figura (o todas). Para las demás no salen balotas. */
+function letrasDeFigura(mascaras){
+  const usa=[0,0,0,0,0]; (mascaras||[]).forEach(m=>{ for(let i=0;i<25;i++) if(m[i]==='1'&&i!==12) usa[i%5]=1; });
+  const l=LETRAS.split('').filter((x,i)=>usa[i]).join(''); return l||LETRAS;
+}
+function restantes(balotas, letras){
+  letras=letras||LETRAS; let t=letras.length*15;
+  balotas.forEach(n=>{ if(letras.includes(letra(n))) t--; }); return t;
+}
+function pintarTablero(balotas, letras){
+  letras=letras||LETRAS;
+  document.querySelectorAll('.board .h').forEach((h,k)=>h.classList.toggle('off',!letras.includes(LETRAS[k])));
+  document.querySelectorAll('.board .x').forEach(x=>x.classList.toggle('off',!letras.includes(letra(+x.textContent))));
+  document.querySelectorAll('.board .x.on,.board .x.last').forEach(e=>e.classList.remove('on','last'));
+  balotas.forEach(n=>{const e=$('b'+n);if(e)e.classList.add('on')});
+  const u=balotas[balotas.length-1]; if(u&&$('b'+u))$('b'+u).classList.add('last');
+}
+function pintarBalota(el, n, pop){
+  if(!n){el.style.removeProperty('--c');el.innerHTML='<div class="in"><span class="l">¡</span><span class="n">—</span></div>';return}
+  el.style.setProperty('--c',colorN(n));
+  el.innerHTML=`<div class="in"><span class="l">${letra(n)}</span><span class="n">${n}</span></div>`;
+  if(pop){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+}
+/* Cartón en HTML con marcas; resalta la figura si se pasa máscara */
+function cartonHTML(card, set, mask){
+  let h=[0,1,2,3,4].map(c=>`<div class="h" style="--c:var(${COLV[c]})">${LETRAS[c]}</div>`).join('');
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const v=card[c][r],i=r*5+c,enF=mask&&mask[i]==='1';
+    if(v===0){h+='<div class="x free">PROM<br>96</div>';continue}
+    const on=set.has(v);
+    h+=`<div class="x${on?' on':''}${enF?' enfig':''}${enF&&!on?' falta':''}" style="--c:var(${COLV[c]})">${v}</div>`;
+  }
+  return h;
+}
+/* Desempate: d = {id, metodo:'balota'|'sorteo', tiros:[{n,nombre,balota?}], ganador}.
+   animar=true lo revela paso a paso; hablar=true lo anuncia por voz. */
+function bolaDz(n){ return `<span class="dz-ball" style="--c:${colorN(n)}">${letra(n)}${n}</span>`; }
+function desempateRender(el, d, animar, hablar){
+  clearTimeout(el._t);
+  const titulo = d.metodo==='balota' ? 'Balota más alta' : 'Sorteo entre empatados';
+  el.innerHTML = `<div class="dz"><div class="dz-t">⚖ Desempate · ${titulo}</div><div class="dz-g">` +
+    d.tiros.map(t=>`<div class="dz-c" data-n="${t.n}"><div class="dz-num">N.º ${pad3(t.n)}</div><div class="dz-nom">${esc(t.nombre||'')}</div><div class="dz-b">${d.metodo==='balota'?'?':'🎟'}</div></div>`).join('') +
+    `</div><div class="dz-w" hidden></div></div>`;
+  const cs=[...el.querySelectorAll('.dz-c')], w=el.querySelector('.dz-w');
+  const g=d.tiros.find(t=>t.n===d.ganador)||{};
+  const fin=()=>{
+    cs.forEach((c,i)=>{ const gana=+c.dataset.n===d.ganador; c.classList.remove('foco'); c.classList.toggle('win',gana); c.classList.toggle('lose',!gana);
+      if(d.metodo==='balota') c.querySelector('.dz-b').innerHTML=bolaDz(d.tiros[i].balota); });
+    w.hidden=false; w.textContent=`🏆 Gana el cartón N.º ${pad3(d.ganador)}${g.nombre?' · '+g.nombre:''}`;
+    if(hablar) setTimeout(()=>decir(`Gana el desempate el cartón ${d.ganador}${g.nombre?', '+g.nombre:''}`),400);
+  };
+  if(!animar) return fin();
+  if(d.metodo==='balota'){
+    let i=0;
+    const paso=()=>{
+      if(i>=cs.length){ el._t=setTimeout(fin,1000); return; }
+      const t=d.tiros[i], b=cs[i].querySelector('.dz-b'); cs.forEach(c=>c.classList.toggle('foco',c===cs[i]));
+      let k=0;
+      const gira=()=>{ if(k++<14){ b.textContent=1+Math.floor(Math.random()*75); el._t=setTimeout(gira,85); }
+        else { b.innerHTML=bolaDz(t.balota); if(hablar) cantar(t.balota, 'cartón '+t.n); i++; el._t=setTimeout(paso,2300); } };
+      gira();
+    };
+    paso();
+  } else {
+    const idx=d.tiros.findIndex(t=>t.n===d.ganador), total=cs.length*5+idx; let k=0;
+    const ruleta=()=>{ cs.forEach((c,j)=>c.classList.toggle('foco',j===k%cs.length));
+      if(k>=total){ el._t=setTimeout(fin,700); return; }
+      const p=k/total; k++; el._t=setTimeout(ruleta,70+Math.round(p*p*520)); };
+    ruleta();
+  }
+}
+
+/* Celebración: confeti en toda la pantalla y una fanfarria corta (sin archivos externos). */
+let AUDIO=null;
+function activarAudio(){ try{ AUDIO = AUDIO || new (window.AudioContext||window.webkitAudioContext)(); if(AUDIO.state==='suspended') AUDIO.resume(); }catch(e){} }
+function fanfarria(){
+  if(!AUDIO) return;
+  try{
+    const t0=AUDIO.currentTime+0.05;
+    const notas=[[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.16],[1046.5,.48,.34],[783.99,.86,.14],[1046.5,1.0,.9]];
+    notas.forEach(([f,ini,dur])=>{
+      [1,2].forEach((mult,i)=>{
+        const o=AUDIO.createOscillator(), g=AUDIO.createGain();
+        o.type = i ? 'sine' : 'triangle'; o.frequency.value = f*mult;
+        const v = i ? .05 : .22;
+        g.gain.setValueAtTime(0,t0+ini); g.gain.linearRampToValueAtTime(v,t0+ini+.02); g.gain.exponentialRampToValueAtTime(.001,t0+ini+dur);
+        o.connect(g); g.connect(AUDIO.destination); o.start(t0+ini); o.stop(t0+ini+dur+.05);
+      });
+    });
+    [523.25,659.25,783.99].forEach(f=>{ const o=AUDIO.createOscillator(), g=AUDIO.createGain(); o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+1.0); g.gain.linearRampToValueAtTime(.08,t0+1.05); g.gain.exponentialRampToValueAtTime(.001,t0+2.2);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t0+1.0); o.stop(t0+2.3); });
+  }catch(e){}
+}
+function confeti(ms){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=document.createElement('canvas'); c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  document.body.appendChild(c); const g=c.getContext('2d');
+  const W=c.width=innerWidth*devicePixelRatio, H=c.height=innerHeight*devicePixelRatio, k=devicePixelRatio;
+  const cols=['#d7263d','#f08a24','#1b998b','#2e86ab','#7b2cbf','#f5b700','#ffffff'];
+  const P=Array.from({length:220},()=>({x:Math.random()*W, y:-Math.random()*H*.6, vx:(Math.random()-.5)*3*k, vy:(2+Math.random()*4)*k,
+    s:(5+Math.random()*7)*k, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cols[Math.floor(Math.random()*cols.length)]}));
+  const fin=performance.now()+(ms||5000);
+  (function paso(t){
+    g.clearRect(0,0,W,H);
+    P.forEach(p=>{ p.x+=p.vx+Math.sin(p.r)*k; p.y+=p.vy; p.r+=p.vr; if(p.y>H && t<fin-800){ p.y=-20; p.x=Math.random()*W; }
+      g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle=p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); g.restore(); });
+    if(t<fin) requestAnimationFrame(paso); else c.remove();
+  })(performance.now());
+}
+
+/* Voz */
+let VOZ_ES=null;
+function cargarVoz(){try{const vs=speechSynthesis.getVoices();VOZ_ES=vs.find(v=>/^es-(CO|MX|US|419)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}catch(e){}}
+try{if('speechSynthesis' in window){cargarVoz();speechSynthesis.onvoiceschanged=cargarVoz}}catch(e){}
+function cantar(n, extra){
+  try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(`${letra(n)}... ${n}${extra?'. '+extra:''}`);u.lang='es-ES';u.rate=.85;if(VOZ_ES)u.voice=VOZ_ES;speechSynthesis.speak(u)}catch(e){}
+}
+function decir(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';u.rate=.9;if(VOZ_ES)u.voice=VOZ_ES;speechSynthesis.speak(u)}catch(e){}}
+</script>
+
+<script>
+/* Puente Vercel ⇄ Apps Script ⇄ Firebase.
+   - Las funciones del servidor se llaman por JSONP a la URL /exec de Apps Script.
+   - getEstado escucha Firebase en tiempo real: devuelve el estado apenas cambia.
+   - Si Firebase no está configurado o falla, consulta Apps Script cada 3 segundos. */
+(function(){
+  var C = window.BINGO_CFG || {};
+
+  var seq = 0;
+  function jsonp(fn, args){
+    return new Promise(function(ok, ko){
+      var cb = '__bingo' + (++seq) + '_' + Date.now().toString(36);
+      var s = document.createElement('script');
+      var t = setTimeout(function(){ fin(); ko(new Error('El servidor no respondió. Intenta de nuevo.')); }, 30000);
+      function fin(){ clearTimeout(t); try { delete window[cb]; } catch(e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = function(o){ fin(); if (o && o.error) ko(new Error(o.error)); else ok(o ? o.r : null); };
+      s.onerror = function(){ fin(); ko(new Error('Sin conexión con el servidor.')); };
+      s.src = C.APP_URL + '?api=' + encodeURIComponent(fn) + '&a=' + encodeURIComponent(JSON.stringify(args)) + '&callback=' + cb + '&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------- estado en tiempo real ---------- */
+  var actual = null, version = 0, servida = -1, esperando = [], fbVivo = false, fallos = 0, ultimaConsulta = 0;
+  function nuevoEstado(e){
+    if (!e) return;
+    actual = e; version++;
+    var l = esperando; esperando = [];
+    l.forEach(function(f){ f(); });
+  }
+  var raiz = {};
+  function aplicar(tipo, d){
+    var path = (d.path || '/').split('/').filter(Boolean), data = d.data;
+    if (!path.length) { raiz = tipo === 'patch' ? Object.assign({}, raiz, data || {}) : (data || {}); }
+    else if (path[0] === 'j') raiz.j = data;
+    else if (path[0] === 't') raiz.t = data;
+    if (raiz && typeof raiz.j === 'string') { try { nuevoEstado(JSON.parse(raiz.j)); } catch(e) {} }
+  }
+  var fbUrl = String(C.FIREBASE_URL || '').replace(/\/+$/, '');
+  function conectar(){
+    if (!/^https?:/.test(fbUrl) || !window.EventSource) return;
+    var es;
+    try { es = new EventSource(fbUrl + '/estado.json'); } catch(e) { return; }
+    es.addEventListener('put', function(ev){ fbVivo = true; fallos = 0; try { aplicar('put', JSON.parse(ev.data)); } catch(e) {} });
+    es.addEventListener('patch', function(ev){ try { aplicar('patch', JSON.parse(ev.data)); } catch(e) {} });
+    es.addEventListener('cancel', function(){ fbVivo = false; es.close(); });
+    es.addEventListener('auth_revoked', function(){ fbVivo = false; es.close(); });
+    es.onerror = function(){
+      fbVivo = false; fallos++;
+      if (fallos > 5) { es.close(); setTimeout(function(){ fallos = 0; conectar(); }, 60000); }
+    };
+  }
+  conectar();
+
+  function esperarCambio(ms){
+    return new Promise(function(ok){
+      var t = setTimeout(hecho, ms);
+      function hecho(){ clearTimeout(t); var i = esperando.indexOf(hecho); if (i >= 0) esperando.splice(i, 1); ok(); }
+      esperando.push(hecho);
+    });
+  }
+  function dormir(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
+
+  async function getEstado(){
+    if (fbVivo && actual) {
+      if (servida === version) await esperarCambio(25000);
+      if (fbVivo) { servida = version; return actual; }
+    }
+    /* Sin Firebase: consulta a Apps Script como mínimo cada 3 segundos. */
+    var falta = 3000 - (Date.now() - ultimaConsulta);
+    if (falta > 0) await Promise.race([dormir(falta), esperarCambio(falta)]);
+    if (fbVivo && actual && servida !== version) { servida = version; return actual; }
+    ultimaConsulta = Date.now();
+    var e = await jsonp('getEstado', []);
+    if (!fbVivo) { actual = e; servida = version; }
+    return e;
+  }
+
+  window.api = function(fn){
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (fn === 'getEstado') return getEstado();
+    return jsonp(fn, args);
+  };
+  try { api = window.api; } catch(e) {}
+})();
+
+</script>
+
+<style>
+body{background:var(--navy);color:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+h1{margin:4px 0 2px;font-size:clamp(26px,4vw,38px);color:var(--gold)}
+.sub{color:#cfd8ee;margin:0 0 14px}
+.ronda{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:#ffffff12;border-radius:18px;padding:14px;margin-bottom:16px}
+.ronda .figbox{width:84px}
+.ronda b{font-family:Fredoka}
+.ronda .ult{display:grid;justify-items:center;gap:4px;color:#cfd8ee;font-size:13px}
+.ronda .ult .mini{width:56px;height:56px;font-size:18px}
+.aviso{border-radius:14px;padding:12px 14px;margin-bottom:14px;font:600 17px Fredoka;display:none}
+.aviso.show{display:block}.aviso.rojo{background:var(--bad)}.aviso.azul{background:#ffffff1f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ct{background:#fff;color:var(--ink);border-radius:18px;padding:12px;border:3px solid transparent}
+.ct.gana{border-color:var(--ok);box-shadow:0 0 0 4px #12a15033}
+.ct .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.ct .top b{font:700 20px Fredoka;color:var(--navy)}
+.chipst{border-radius:999px;padding:2px 10px;font:600 13px Fredoka;background:#eef1f7;color:var(--mute)}
+.chipst.casi{background:#fff0c2;color:#8a6400}.chipst.ok{background:var(--ok);color:#fff}
+.ct .carton .x{font-size:clamp(16px,4.2vw,22px);border-radius:8px}
+.ct .carton .h{font-size:20px;border-radius:8px}
+.ct .acc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ct .acc .btn{flex:1 1 auto;min-height:42px;font-size:14px;padding:0 10px}
+.cantar{background:var(--bad);color:#fff}
+.cantar.ya{background:var(--ok)}
+.cmsg{font:600 14px Fredoka;margin-top:6px;min-height:18px}
+.hidden{display:none!important}
+.recientes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.recientes .mini{width:38px;height:38px;font-size:13px}
+details.bal{background:#ffffff12;border-radius:16px;padding:10px 12px;margin:0 0 14px}
+details.bal summary{cursor:pointer;font:600 16px Fredoka;color:#fff;min-height:36px;display:flex;align-items:center;gap:8px}
+details.bal summary b{color:var(--gold)}
+details.bal .board{margin-top:10px;gap:3px}
+details.bal .board .x{aspect-ratio:auto;height:30px;font-size:13px;border-radius:6px}
+details.bal .board .h{font-size:16px;border-radius:6px}
+@media(max-width:640px){details.bal .board .x{height:26px;font-size:12px}details.bal .board{grid-template-rows:30px repeat(15,auto)}}
+
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#ffffff1a;border-radius:999px;padding:4px;margin:0 0 6px;max-width:460px}
+.modo button{min-height:44px;border:0;border-radius:999px;background:transparent;font:600 15px Fredoka;color:#cfd8ee;cursor:pointer}
+.modo button.act{background:var(--gold);color:var(--navy)}
+.ayuda{font-size:14px;color:#cfd8ee;margin:0 0 12px}
+.grid.manual .carton .x:not(.free){cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.ct.foco{border-color:var(--gold);box-shadow:0 0 0 5px #f5b70055;grid-column:1/-1;max-width:520px;justify-self:center;width:100%}
+.etq{background:var(--gold);color:var(--navy);font:700 14px Fredoka;border-radius:999px;padding:3px 12px;display:inline-block;margin-bottom:8px}
+.err{background:#fff;color:var(--bad);padding:20px;border-radius:16px;font:600 18px Fredoka}
+@media(max-width:560px){.ronda{grid-template-columns:auto minmax(0,1fr)}.ronda .ult{grid-column:1/-1;grid-auto-flow:column;justify-content:start;align-items:center}}
+</style></head><body>
+<div id="franjaPrueba" style="display:none;background:#ff9f1c;color:#14213d;text-align:center;font:700 16px Fredoka,sans-serif;padding:6px">🧪 MODO PRUEBA · este juego no cuenta</div>
+<div class="wrap" id="app"><p>Cargando tus cartones…</p></div>
+<script>
+{
+  const P = DATOS.params || {};
+  let MODO = 'auto', MIAS = {}, PDFS = {}, MIOS = [], ULT = null, ultRonda = null, ultBal = null, cantados = {}, confirmar = null;
+
+  async function iniciar(){
+    try{
+      const r = await api('getJugador', P.id, P.k);
+      MIOS = r.cartones;
+      const foco = +P.foco || 0;
+      if (foco && MIOS.length > 1) MIOS.sort((a,b) => (b.n===foco) - (a.n===foco) || a.n - b.n);   /* el consultado va primero */
+      const nom = r.nombre || (MIOS.find(c=>c.nombre)||{}).nombre || '';
+      $('app').innerHTML = `
+        <h1>${esc(DATOS.evento)}</h1>
+        <p class="sub">${nom?'Hola <b>'+esc(nom)+'</b> · ':''}${MIOS.length===1?'Tu cartón':'Tus <b>'+MIOS.length+' cartones</b>'}: ${MIOS.map(c=>'N.º '+pad3(c.n)).join(', ')}.</p>
+        <div class="ronda"><div class="figbox" id="fg"></div><div id="ri">Esperando que empiece el juego…</div><div class="ult" id="ult"></div></div>
+        <div class="modo" role="group" aria-label="Forma de marcar"><button id="mAuto">Se marcan solos</button><button id="mManual">Yo marco</button></div>
+        <p class="ayuda" id="ayuda"></p>
+        <div class="recientes" id="recB"></div>
+        <details class="bal" id="balD" open><summary>🎱 Balotas que han salido: <b id="nbB">0</b></summary><div class="board" id="jboard"></div></details>
+        <div class="aviso rojo" id="avBingo" style="background:var(--ok)"></div>
+        <div class="aviso" id="av"></div>
+        <div class="grid" id="grid"></div>
+        <p style="text-align:center;margin-top:20px"><a class="btn ghost" href="${esc(DATOS.url)}?v=pantalla">Ver el juego en pantalla</a> <a class="btn gold hidden" id="lnkVideo" target="_blank" rel="noopener">🎥 Unirme a la videollamada</a></p>`;
+      $('grid').onclick = clic;
+      try{ MODO = localStorage.getItem('bingoModoJ_'+MIOS[0].n) || 'auto'; }catch(e){}
+      $('mAuto').onclick = () => ponerModo('auto'); $('mManual').onclick = () => ponerModo('manual');
+      ponerModo(MODO, true);
+      pintar(r.estado);
+      ciclo();
+    }catch(e){ $('app').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  }
+
+  /* ---- marcar: automático o a mano (lo marcado a mano se guarda en este celular, por cartón y ronda) ---- */
+  const kMias = (n, rid) => `bingoMias_${n}_${rid}`;
+  function ponerModo(m, inicial){
+    MODO = m; try{ localStorage.setItem('bingoModoJ_'+MIOS[0].n, m); }catch(e){}
+    $('mAuto').classList.toggle('act', m==='auto'); $('mManual').classList.toggle('act', m==='manual');
+    $('ayuda').textContent = m==='auto' ? 'Cada número que sale se pinta solo en tus cartones.' : 'Toca un número para marcarlo y otra vez para desmarcarlo. Solo puedes marcar números que ya salieron.';
+    $('grid').classList.toggle('manual', m==='manual');
+    if(!inicial && ULT) pintar(ULT);
+  }
+  function cargarMias(rid){ MIAS = {}; MIOS.forEach(c=>{ try{ MIAS[c.n] = new Set(JSON.parse(localStorage.getItem(kMias(c.n,rid))||'[]')); }catch(e){ MIAS[c.n] = new Set(); } }); }
+  function guardarMias(n){ try{ if(ULT&&ULT.ronda) localStorage.setItem(kMias(n,ULT.ronda.id), JSON.stringify([...MIAS[n]])); }catch(e){} }
+
+  function pintar(est){
+    ULT = est; const r = est && est.ronda;
+    $('franjaPrueba').style.display = est && est.prueba ? 'block' : 'none';
+    { const v=est&&est.info&&est.info.video, a=$('lnkVideo'); if(a){ a.classList.toggle('hidden',!v); if(v) a.href=v; } }
+    if(!r){
+      $('grid').innerHTML = MIOS.map(c=>tarjeta(c, new Set(), null, null)).join('');
+      return;
+    }
+    if(ultRonda !== r.id){ animarFigura($('fg'), r.mascaras); ultRonda = r.id; cantados = {}; cargarMias(r.id); }
+    const set = new Set(r.balotas), u = r.balotas[r.balotas.length-1];
+    $('ri').innerHTML = `Figura: <b>${esc(r.figura)}</b><br>Premio: <b>${esc(r.premio||'Sorpresa')}</b>${r.donante?' <span style="color:#cfd8ee">(donado por '+esc(r.donante)+')</span>':''}<br>Balotas cantadas: <b>${r.balotas.length}</b>`;
+    $('ult').innerHTML = u ? `<span class="mini" style="--c:${colorN(u)}">${letra(u)}${u}</span>última` : '';
+    { const bb=r.balotas||[]; $('nbB').textContent=bb.length;
+      $('recB').innerHTML = bb.slice(-10).reverse().map((n,i)=>`<span class="mini" style="--c:${colorN(n)}${i?';opacity:.85':''}">${letra(n)}${n}</span>`).join('');
+      if(!$('jboard').firstChild) $('jboard').innerHTML = tableroHTML();
+      pintarTablero(bb, r.letras); }
+    const av = $('av'); av.className = 'aviso';
+    if(r.estado === 'Anulada'){ av.classList.add('show','azul'); av.textContent = 'Ronda anulada. Espera la siguiente.'; }
+    else if(r.estado !== 'En juego'){ av.classList.add('show','azul'); av.textContent = r.ganadores ? '🎉 Ronda terminada. Ganó: '+r.ganadores : 'Ronda terminada. Espera la siguiente.'; }
+    else if(r.desempate){ av.classList.add('show','azul'); av.textContent = '⚖ Hay desempate. Mira la pantalla.'; }
+    else if(r.pausada){ av.classList.add('show','rojo'); av.textContent = '⏸ Juego detenido: están verificando un ¡BINGO! No borres tus marcas.'; }
+    const reclamados = new Set((r.reclamos||[]).map(x=>x.n));
+    { const cand = r.estado==='En juego' ? MIOS.filter(c=>{ const jg=(c.real!==undefined?c.real:c.vendido)||(!!est.prueba&&String(c.nombre||'').trim()!=='');
+        const sc = MODO==='auto' ? set : (MIAS[c.n]||new Set()); return jg && !reclamados.has(c.n) && !cantados[c.n] && evaluar(c.numeros, sc, r.mascaras).gana; }) : [];
+      $('avBingo').classList.toggle('show', cand.length>0);
+      $('avBingo').textContent = cand.length ? `🎉 ¡Tienes BINGO en ${cand.map(c=>'N.º '+pad3(c.n)).join(', ')}! Toca «Cantar BINGO» ahora: si no lo cantas, no cuenta.` : ''; }
+    MIOS.forEach(c=>{ const m=MIAS[c.n]||(MIAS[c.n]=new Set()); [...m].forEach(v=>{ if(!set.has(v)) m.delete(v); }); });   /* si deshacen una balota */
+    const lista = MIOS.map(c=>{ const sc = MODO==='auto' ? set : MIAS[c.n]; return {c, sc, ev: evaluar(c.numeros, sc, r.mascaras),
+      pend: MODO==='manual' ? c.numeros.flat().filter(v=>v && set.has(v) && !MIAS[c.n].has(v)).length : 0}; });
+    $('grid').innerHTML = lista.map(({c,sc,ev,pend})=>tarjeta(c, sc, r, ev, reclamados.has(c.n) || cantados[c.n], pend)).join('');
+    if(u && u !== ultBal && ultBal !== null){
+      const mios = MIOS.filter(c=>c.numeros.some(col=>col.includes(u)));
+      if(mios.length){ toast(`¡Salió el ${letra(u)}${u}! Está en ${mios.length===1?'tu cartón N.º '+pad3(mios[0].n):mios.length+' de tus cartones'}.${MODO==='manual'?' ¡Márcalo!':''}`); document.querySelectorAll('.carton .x').forEach(x=>{ if(+x.textContent===u) x.classList.add('nuevo'); }); }
+    }
+    ultBal = u || 0;
+    if(lista.some(x=>x.ev.gana) && r.estado==='En juego' && !r.pausada) try{ navigator.vibrate && navigator.vibrate(150); }catch(e){}
+  }
+
+  function tarjeta(c, set, r, ev, ya, pend){
+    let chip = '<span class="chipst">—</span>';
+    const juegaC = (c.real !== undefined ? c.real : c.vendido) || (!!(ULT && ULT.prueba) && String(c.nombre||'').trim() !== '');
+    if(!juegaC){ chip = '<span class="chipst" style="background:var(--bad);color:#fff">No vendido</span>'; ev = null; }
+    else if(ev){ chip = ev.gana ? '<span class="chipst ok">¡BINGO!</span>' : ev.faltan===1 ? '<span class="chipst casi">¡Falta 1!</span>' : `<span class="chipst">Faltan ${ev.faltan}</span>`; }
+    const puede = r && r.estado==='En juego' && ev && ev.gana && !ya;
+    const enFoco = +P.foco === c.n && MIOS.length > 1;
+    return `<div class="ct${ev&&ev.gana?' gana':''}${enFoco?' foco':''}" data-n="${c.n}">
+      ${enFoco ? '<div class="etq">👉 Cartón consultado</div>' : ''}
+      <div class="top"><b>N.º ${pad3(c.n)}</b>${chip}</div>
+      <div class="carton">${cartonHTML(c.numeros, set, r&&ev?r.mascaras[ev.idx]:null)}</div>
+      ${pend ? `<div class="cmsg" style="color:#8a6400">Ojo: ${pend} número${pend===1?'':'s'} de este cartón ya ${pend===1?'salió':'salieron'} y no lo${pend===1?'':'s'} has marcado.</div>` : ''}
+      <div class="acc">
+        ${ya ? '<button class="btn cantar ya" disabled>✔ BINGO cantado</button>' : `<button class="btn cantar" data-a="cantar" ${puede?'':'disabled'}>${confirmar===c.n?'¿Seguro? Toca otra vez':'🎉 Cantar BINGO'}</button>`}
+        ${PDFS[c.n] ? `<a class="btn gold" href="${esc(PDFS[c.n])}" target="_blank" rel="noopener">📄 Abrir PDF</a>` : '<button class="btn light" data-a="pdf">PDF</button>'}
+        <a class="btn light" href="${esc(DATOS.url)}?v=carton&id=${c.n}&k=${encodeURIComponent(c.token)}">QR</a>
+      </div>
+      <div class="cmsg" id="m${c.n}"></div></div>`;
+  }
+
+  async function clic(e){
+    const cel = e.target.closest('.carton .x');
+    if(cel && MODO==='manual' && !cel.classList.contains('free') && ULT && ULT.ronda){
+      const n = +cel.closest('.ct').dataset.n, v = +cel.textContent.trim(), m = MIAS[n] || (MIAS[n] = new Set());
+      if(m.has(v)) m.delete(v); else if(ULT.ronda.balotas.includes(v)) m.add(v); else return toast(`El ${letra(v)}${v} todavía no ha salido.`);
+      guardarMias(n); pintar(ULT); return;
+    }
+    const b = e.target.closest('[data-a]'); if(!b) return;
+    const n = +b.closest('.ct').dataset.n, c = MIOS.find(x=>x.n===n);
+    if(b.dataset.a === 'cantar'){
+      if(confirmar !== n){ confirmar = n; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(()=>{ if(confirmar===n){ confirmar=null; if(ULT) pintar(ULT); } },4000); return; }
+      confirmar = null; b.disabled = true; b.textContent = 'Enviando…';
+      try{
+        const r = await api('cantarBingo', n, c.token);
+        if(r.ok){ cantados[n] = true; try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(_){}
+          if(r.estado) pintar(r.estado); toast(`✔ Tu BINGO del cartón N.º ${pad3(n)} llegó al cantador. Espera la verificación.`, 6000); }
+        else { if(ULT) pintar(ULT); const m=$('m'+n); if(m) m.innerHTML = `<span style="color:var(--bad)">${esc(r.motivo)}${r.faltan?' Faltan '+r.faltan+'.':''}</span>`; }
+      }catch(err){ toast(err.message); if(ULT) pintar(ULT); }
+    } else if(b.dataset.a === 'pdf'){
+      b.disabled = true; b.textContent = '…';
+      try{
+        const r = await api('pdfCarton', n, c.token);
+        PDFS[n] = r.descargar; if(ULT) pintar(ULT); toast('PDF listo: toca «Abrir PDF».');
+      }catch(err){ b.disabled=false; b.textContent='PDF'; toast(err.message); }
+    }
+  }
+
+  function ciclo(){
+    setTimeout(async()=>{ if(!document.hidden && confirmar===null){ try{ pintar(await api('getEstado')); }catch(e){} } ciclo(); }, 50);
+  }
+  iniciar();
+}
+</script></body></html>

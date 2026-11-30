@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo Prom 96</title>
+<meta property="og:title" content="Bingo Prom 96">
+<meta property="og:description" content="Tu cartón, las balotas y el juego en vivo">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1f4b;color:#fff;font:18px system-ui,sans-serif;text-align:center}a{color:#f5b700}</style>
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.BINGO_CFG || {}, q = location.search.slice(1), p = new URLSearchParams(q), v = p.get('v');
+  var m = q.match(/^(\d+)-([0-9a-f]+)$/i), destino;
+  if (m) destino = 'jugador.html?id=' + m[1] + '&k=' + m[2];
+  else if (v === 'admin') destino = C.APP_URL + '?v=admin';
+  else if (/^(pantalla|jugador|carton|verificar|pdf)$/.test(v || '')) { p.delete('v'); destino = v + '.html' + (String(p) ? '?' + p : ''); }
+  else destino = 'pantalla.html';
+  location.replace(destino);
+  window.onload = function(){ var a = document.getElementById('ir'); if (a) a.href = destino; };
+})();
+</script></head><body><p>Abriendo el Bingo Prom 96…<br><a id="ir" href="pantalla.html">Toca aquí si no abre solo</a></p></body></html>
