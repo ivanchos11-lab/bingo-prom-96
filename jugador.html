@@ -323,7 +323,7 @@ function decir(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtte
   function conectar(){
     if (!/^https?:/.test(fbUrl) || !window.EventSource) return;
     var es;
-    try { es = new EventSource(fbUrl + '/estado.json'); } catch(e) { return; }
+    try { es = new EventSource(fbUrl + '/bingo96/estado.json'); } catch(e) { return; }
     es.addEventListener('put', function(ev){ fbVivo = true; fallos = 0; try { aplicar('put', JSON.parse(ev.data)); } catch(e) {} });
     es.addEventListener('patch', function(ev){ try { aplicar('patch', JSON.parse(ev.data)); } catch(e) {} });
     es.addEventListener('cancel', function(){ fbVivo = false; es.close(); });
@@ -421,6 +421,7 @@ details.bal .board .h{font-size:16px;border-radius:6px}
 <script>
 {
   const P = DATOS.params || {};
+  const VISTAS = {};
   let MODO = 'auto', MIAS = {}, PDFS = {}, MIOS = [], ULT = null, ultRonda = null, ultBal = null, cantados = {}, confirmar = null;
 
   async function iniciar(){
@@ -531,10 +532,10 @@ details.bal .board .h{font-size:16px;border-radius:6px}
     const b = e.target.closest('[data-a]'); if(!b) return;
     const n = +b.closest('.ct').dataset.n, c = MIOS.find(x=>x.n===n);
     if(b.dataset.a === 'cantar'){
-      if(confirmar !== n){ confirmar = n; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(()=>{ if(confirmar===n){ confirmar=null; if(ULT) pintar(ULT); } },4000); return; }
+      VISTAS[n] = ULT && ULT.ronda ? ULT.ronda.balotas.length : 0;
       confirmar = null; b.disabled = true; b.textContent = 'Enviando…';
       try{
-        const r = await api('cantarBingo', n, c.token);
+        const r = await api('cantarBingo', n, c.token, VISTAS[n] || 0);
         if(r.ok){ cantados[n] = true; try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(_){}
           if(r.estado) pintar(r.estado); toast(`✔ Tu BINGO del cartón N.º ${pad3(n)} llegó al cantador. Espera la verificación.`, 6000); }
         else { if(ULT) pintar(ULT); const m=$('m'+n); if(m) m.innerHTML = `<span style="color:var(--bad)">${esc(r.motivo)}${r.faltan?' Faltan '+r.faltan+'.':''}</span>`; }
